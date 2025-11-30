@@ -1,0 +1,387 @@
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+      Inventory Management <small class="text-muted">(Total: {{ total }})</small>
+    </h1>
+
+    <div>
+      <button class="btn btn-success me-2" (click)="openAddModal()">
+        <i class="fas fa-plus me-1"></i>Add Item
+      </button>
+      <button class="btn btn-warning me-2" (click)="openLocationManagementModal()">
+        <i class="fas fa-map-marker-alt me-1"></i>Manage Locations
+      </button>
+      <button class="btn btn-info" (click)="openStatsModal()">
+        <i class="fas fa-chart-bar me-1"></i>Statistics
+      </button>
+    </div>
+  </div>
+  <div
+    class="modal fade"
+    [class.show]="showModal"
+    [style.display]="showModal ? 'block' : 'none'"
+    tabindex="-1"
+    [class.modal-blur]="showModal"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="fas fa-cube me-2"></i>Add New Item</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            (click)="closeAddModal()"
+          ></button>
+        </div>
+        <div class="modal-body p-4">
+          <form [formGroup]="addForm" (ngSubmit)="onSubmit()">
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Location *</label>
+              <select class="form-select form-select-lg" formControlName="location">
+                <option value="" disabled selected>Choose location</option>
+                <option *ngFor="let location of locations" [value]="location.name">
+                  {{ location.name }}
+                </option>
+              </select>
+              <div
+                class="text-danger small mt-1"
+                *ngIf="submitted && addForm.get('location')?.errors"
+              >
+                <i class="fas fa-exclamation-circle me-1"></i>Location is required
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Product Name *</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                formControlName="name"
+                placeholder="Enter product name"
+              />
+              <div class="text-danger small mt-1" *ngIf="submitted && addForm.get('name')?.errors">
+                <i class="fas fa-exclamation-circle me-1"></i>Product name is required
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Price (GEL) *</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light">₾</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  class="form-control form-control-lg"
+                  formControlName="price"
+                  placeholder="0.00"
+                />
+              </div>
+              <div class="text-danger small mt-1" *ngIf="submitted && addForm.get('price')?.errors">
+                <i class="fas fa-exclamation-circle me-1"></i>Price must be positive number
+              </div>
+            </div>
+
+            <div *ngIf="error" class="alert alert-danger d-flex align-items-center">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              {{ error }}
+            </div>
+
+            <div *ngIf="loading" class="alert alert-info d-flex align-items-center">
+              <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+              Adding item...
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeAddModal()">
+            <i class="fas fa-times me-1"></i>Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onSubmit()"
+            [disabled]="loading"
+          >
+            <i class="fas fa-plus me-1" *ngIf="!loading"></i>
+            <div class="spinner-border spinner-border-sm me-1" *ngIf="loading" role="status"></div>
+            {{ loading ? 'Adding...' : 'Add Item' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="modal fade"
+    [class.show]="showAddLocationModal"
+    [style.display]="showAddLocationModal ? 'block' : 'none'"
+    tabindex="-1"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Add New Location</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            (click)="closeAddLocationModal()"
+          ></button>
+        </div>
+        <div class="modal-body p-4">
+          <form [formGroup]="addLocationForm" (ngSubmit)="onAddLocationSubmit()">
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Location Name *</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                formControlName="name"
+                placeholder="Enter location name"
+              />
+              <div
+                class="text-danger small mt-1"
+                *ngIf="addLocationForm.get('name')?.errors && addLocationForm.get('name')?.touched"
+              >
+                <i class="fas fa-exclamation-circle me-1"></i>Location name is required
+              </div>
+            </div>
+
+            <div *ngIf="error" class="alert alert-danger d-flex align-items-center">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              {{ error }}
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeAddLocationModal()">
+            <i class="fas fa-times me-1"></i>Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-success px-4"
+            (click)="onAddLocationSubmit()"
+            [disabled]="addLocationForm.invalid"
+          >
+            <i class="fas fa-plus me-1"></i>
+            Add Location
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="modal fade"
+    [class.show]="showEditLocationModal"
+    [style.display]="showEditLocationModal ? 'block' : 'none'"
+    tabindex="-1"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Location</h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            (click)="closeEditLocationModal()"
+          ></button>
+        </div>
+        <div class="modal-body p-4">
+          <form [formGroup]="editLocationForm" (ngSubmit)="onEditLocationSubmit()">
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Location Name *</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                formControlName="name"
+                placeholder="Enter location name"
+              />
+              <div
+                class="text-danger small mt-1"
+                *ngIf="
+                  editLocationForm.get('name')?.errors && editLocationForm.get('name')?.touched
+                "
+              >
+                <i class="fas fa-exclamation-circle me-1"></i>Location name is required
+              </div>
+            </div>
+
+            <div *ngIf="error" class="alert alert-danger d-flex align-items-center">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              {{ error }}
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="closeEditLocationModal()"
+          >
+            <i class="fas fa-times me-1"></i>Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary px-4"
+            (click)="onEditLocationSubmit()"
+            [disabled]="editLocationForm.invalid"
+          >
+            <i class="fas fa-save me-1"></i>
+            Update Location
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="modal fade"
+    [class.show]="showLocationManagementModal"
+    [style.display]="showLocationManagementModal ? 'block' : 'none'"
+    tabindex="-1"
+  >
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title">
+            <i class="fas fa-map-marker-alt me-2"></i>
+            Manage Locations
+          </h5>
+          <button type="button" class="btn-close" (click)="closeLocationManagementModal()"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h6 class="mb-0">All Locations</h6>
+            <button class="btn btn-success btn-sm" (click)="openAddLocationModal()">
+              <i class="fas fa-plus me-1"></i>Add New Location
+            </button>
+          </div>
+
+          <div class="list-group" *ngIf="locations.length > 0">
+            <div
+              *ngFor="let location of locations"
+              class="list-group-item d-flex justify-content-between align-items-center"
+            >
+              <div>
+                <span class="fw-bold">{{ location.name }}</span>
+                <small class="text-muted d-block">ID: {{ location.id }}</small>
+              </div>
+              <div>
+                <button
+                  class="btn btn-sm btn-outline-primary me-1"
+                  (click)="openEditLocationModal(location)"
+                >
+                  <i class="fas fa-edit me-1"></i>Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteLocation(location)">
+                  <i class="fas fa-trash me-1"></i>Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="locations.length === 0" class="text-center text-muted py-4">
+            <i class="fas fa-map-marker-alt fa-3x mb-3"></i>
+            <p>No locations found. Add your first location!</p>
+            <button class="btn btn-success" (click)="openAddLocationModal()">
+              <i class="fas fa-plus me-1"></i>Add First Location
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="closeLocationManagementModal()"
+          >
+            <i class="fas fa-times me-1"></i>Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <app-inventory-stats-modal *ngIf="showStatsModal" (close)="closeStatsModal()">
+  </app-inventory-stats-modal>
+
+  <div
+    class="modal-backdrop fade show backdrop-blur"
+    *ngIf="
+      showModal || showAddLocationModal || showEditLocationModal || showLocationManagementModal
+    "
+  ></div>
+  <div class="modal-backdrop fade show" *ngIf="showStatsModal"></div>
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <label class="form-label fw-bold">Filter by Location</label>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedLocation"
+        (ngModelChange)="onLocationChange()"
+      >
+        <option value="all">All Locations</option>
+        <option *ngFor="let location of locations" [value]="location.name">
+          {{ location.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+  <div *ngIf="loadingItems" class="text-center py-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Loading items...</p>
+  </div>
+  <div *ngIf="!loadingItems">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th class="cursor-pointer" (click)="onSort('name')">
+                  Item Name
+                  <span *ngIf="sortField === 'name'">
+                    {{ sortOrder === 'ASC' ? '↑' : '↓' }}
+                  </span>
+                </th>
+                <th class="cursor-pointer" (click)="onSort('location')">
+                  Location
+                  <span *ngIf="sortField === 'location'">
+                    {{ sortOrder === 'ASC' ? '↑' : '↓' }}
+                  </span>
+                </th>
+                <th class="cursor-pointer" (click)="onSort('price')">
+                  Price (GEL)
+                  <span *ngIf="sortField === 'price'">
+                    {{ sortOrder === 'ASC' ? '↑' : '↓' }}
+                  </span>
+                </th>
+                <th>Operations</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of items">
+                <td>{{ item.name }}</td>
+                <td>{{ item.location }}</td>
+                <td>{{ item.price | number : '1.2-2' }}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" (click)="deleteItem(item.id, item.name)">
+                    <i class="fas fa-trash me-1"></i>Delete
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="items.length === 0">
+                <td colspan="4" class="text-center text-muted py-4">No items found.</td>
+              </tr>
+            </tbody>
+          </table>
+          <app-pagination
+            *ngIf="total > 0"
+            [page]="page"
+            [pageSize]="pageSize"
+            [total]="total"
+            (pageChange)="onPageChange($event)"
+          ></app-pagination>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

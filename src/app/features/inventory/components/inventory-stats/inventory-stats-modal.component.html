@@ -1,0 +1,67 @@
+<div class="modal-backdrop" (click)="onClose()"></div>
+<div class="modal-content-container" (click)="$event.stopPropagation()">
+  <div class="modal-header">
+    <h3>Inventory Statistics</h3>
+    <button class="close-btn" (click)="onClose()">×</button>
+  </div>
+
+  <div class="modal-content">
+    <div *ngIf="loading" class="loading">
+      <div class="spinner">⏳</div>
+      <p>Loading statistics...</p>
+    </div>
+
+    <div *ngIf="!loading">
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>კინოთეატრი</th>
+            <th>რაოდენობა</th>
+            <th>ჯამური ფასი</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let stat of stats">
+            <td>{{ getLocationWithIcon(stat.location) }}</td>
+            <td class="text-center">{{ stat.count | number }}</td>
+            <td class="text-center">{{ stat.totalPrice | number : '1.2-2' }} ₾</td>
+          </tr>
+          <tr class="total-row">
+            <td><strong>სულ:</strong></td>
+            <td class="text-center">
+              <strong>{{ getTotalCount() | number }}</strong>
+            </td>
+            <td class="text-center">
+              <strong>{{ getTotalPrice() | number : '1.2-2' }} ₾</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-text">
+            <div class="card-number">{{ stats.length }}</div>
+            <div class="card-label">Locations</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-text">
+            <div class="card-number">{{ getTotalCount() | number }}</div>
+            <div class="card-label">Total Products</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-text">
+            <div class="card-number">{{ getTotalPrice() | number : '1.2-2' }} ₾</div>
+            <div class="card-label">Total Value</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button class="close-button" (click)="onClose()">Close</button>
+  </div>
+</div>

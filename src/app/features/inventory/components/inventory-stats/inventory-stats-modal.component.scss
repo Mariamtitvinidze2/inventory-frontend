@@ -1,0 +1,284 @@
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+}
+
+.modal-content-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  z-index: 9999;
+}
+
+.modal-header {
+  background: #5ed8da;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+  }
+}
+
+.loading {
+  padding: 40px 20px;
+  text-align: center;
+  color: #666;
+  
+  .spinner {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.modal-content {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  font-size: 14px;
+  
+  th, td {
+    padding: 12px 8px;
+    text-align: center;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  td.text-center {
+    text-align: center;
+  }
+  
+  .total-row {
+    background: #e8f5e8;
+    
+    td {
+      border-bottom: none;
+      font-weight: 600;
+      color: #2e7d32;
+    }
+  }
+}
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.summary-card {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  .card-icon {
+    font-size: 1.5rem;
+  }
+  
+  .card-text {
+    .card-number {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c5aa0;
+    }
+    
+    .card-label {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 2px;
+    }
+  }
+}
+
+.modal-footer {
+  padding: 15px 20px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+  text-align: right;
+}
+
+.close-button {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    background: #5a6268;
+  }
+}
+@media (max-width: 768px) {
+  .modal-content-container {
+    width: 95%;
+    margin: 10px;
+    max-height: 90vh;
+  }
+  
+  .stats-table {
+    font-size: 12px;
+    
+    th, td {
+      padding: 8px 4px;
+    }
+  }
+  
+  .summary-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  
+  .summary-card {
+    padding: 10px;
+    
+    .card-number {
+      font-size: 1rem;
+    }
+    
+    .card-label {
+      font-size: 0.7rem;
+    }
+  }
+}
+@media (max-width: 576px) {
+  .modal-content-container {
+    width: 98%;
+    margin: 5px;
+    max-height: 95vh;
+  }
+  
+  .modal-header {
+    padding: 10px 15px;
+    
+    h3 {
+      font-size: 1.1rem;
+    }
+  }
+  
+  .modal-content {
+    padding: 15px;
+  }
+  
+  .stats-table {
+    font-size: 11px;
+    
+    th, td {
+      padding: 6px 2px;
+    }
+    
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .summary-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .summary-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 12px 8px;
+  }
+  
+  .modal-footer {
+    padding: 10px 15px;
+    
+    .close-button {
+      width: 100%;
+      padding: 10px;
+    }
+  }
+}
+@media (max-width: 767px) and (orientation: landscape) {
+  .modal-content-container {
+    max-height: 80vh;
+  }
+  
+  .modal-content {
+    padding: 10px 20px;
+  }
+  
+  .stats-table {
+    font-size: 11px;
+    
+    th, td {
+      padding: 4px 2px;
+    }
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .close-btn, .close-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .stats-table {
+    th, td {
+      padding: 10px 5px; 
+    }
+  }
+}

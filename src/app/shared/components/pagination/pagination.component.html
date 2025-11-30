@@ -1,0 +1,47 @@
+<div class="pagination-container">
+  <div class="pagination-info">
+    Showing {{ (page - 1) * pageSize + 1 }} to {{ Math.min(page * pageSize, total) }} of
+    {{ total | number }} items
+  </div>
+  <nav class="pagination-nav" aria-label="Page navigation" *ngIf="total > pageSize">
+    <ul class="pagination">
+      <li class="page-item" [class.disabled]="page === 1">
+        <button
+          class="page-link"
+          (click)="goToPage(page - 1)"
+          [disabled]="page === 1"
+          aria-label="Previous page"
+        >
+          <span aria-hidden="true">&laquo;</span>
+        </button>
+      </li>
+      <li class="page-item" [class.active]="page === 1">
+        <button class="page-link" (click)="goToPage(1)">1</button>
+      </li>
+      <li class="page-item disabled" *ngIf="page > 3">
+        <span class="page-link">...</span>
+      </li>
+      <ng-container *ngFor="let p of getVisiblePages()">
+        <li class="page-item" [class.active]="p === page" *ngIf="p > 1 && p < totalPages">
+          <button class="page-link" (click)="goToPage(p)">{{ p }}</button>
+        </li>
+      </ng-container>
+      <li class="page-item disabled" *ngIf="page < totalPages - 2">
+        <span class="page-link">...</span>
+      </li>
+      <li class="page-item" [class.active]="page === totalPages" *ngIf="totalPages > 1">
+        <button class="page-link" (click)="goToPage(totalPages)">{{ totalPages }}</button>
+      </li>
+      <li class="page-item" [class.disabled]="page === totalPages">
+        <button
+          class="page-link"
+          (click)="goToPage(page + 1)"
+          [disabled]="page === totalPages"
+          aria-label="Next page"
+        >
+          <span aria-hidden="true">&raquo;</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
